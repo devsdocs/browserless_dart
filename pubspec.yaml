@@ -1,7 +1,7 @@
 name: browserless
 description: A fully-typed Dart SDK for interacting with Browserless via REST and WebSockets.
 version: 1.0.0
-repository: https://github.com/browserless/browserless-dart-sdk
+repository: https://github.com/devsdocs/browserless_dart
 
 environment:
   sdk: ^3.12.2
