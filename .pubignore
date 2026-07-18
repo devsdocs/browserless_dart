@@ -1,0 +1,13 @@
+# Dotenv files containing sensitive credentials
+.env
+
+# Ignore the entire generator directory (users of the published package don't need it)
+generator/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Ignore test coverage or CI configs if they exist
+coverage/
+.github/
