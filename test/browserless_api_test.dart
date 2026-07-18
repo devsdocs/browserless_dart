@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:test/test.dart';
 import 'package:browserless/browserless_api.dart';
@@ -29,7 +30,7 @@ void main() {
     // -------------------------------------------------------------------------
 
     test('HTTP: /json/list - Retrieves active sessions', () async {
-      final response = await httpApi.json_list();
+      final response = await httpApi.json.list();
       expect(
         response,
         isList,
@@ -56,7 +57,7 @@ void main() {
     test(
       'HTTP: /chromium/content - Renders HTML and extracts content',
       () async {
-        final response = await httpApi.chromium_content(
+        final response = await httpApi.chromium.content(
           body: {
             'html': '<html><body><h1>Hello Browserless!</h1></body></html>',
           },
@@ -66,7 +67,7 @@ void main() {
     );
 
     test('HTTP: /chromium/pdf - Generates PDF from HTML', () async {
-      final response = await httpApi.chromium_pdf(
+      final response = await httpApi.chromium.pdf(
         body: {'html': '<h1>Test PDF</h1>'},
       );
       expect(response, isA<Uint8List>());
@@ -77,7 +78,7 @@ void main() {
     test(
       'HTTP: /chromium/screenshot - Generates Screenshot from HTML',
       () async {
-        final response = await httpApi.chromium_screenshot(
+        final response = await httpApi.chromium.screenshot(
           body: {'html': '<h1>Test Screenshot</h1>'},
         );
         expect(response, isA<Uint8List>());
@@ -87,7 +88,7 @@ void main() {
     );
 
     test('HTTP: /chromium/scrape - Extracts text using scrape API', () async {
-      final response = await httpApi.chromium_scrape(
+      final response = await httpApi.chromium.scrape(
         body: {
           'html': '<ul><li class="item">One</li><li class="item">Two</li></ul>',
           'elements': [
@@ -99,6 +100,183 @@ void main() {
       expect(response['data'], isList);
       expect(response['data'][0]['results'], isList);
       expect(response['data'][0]['results'][0]['text'], equals('One'));
+    });
+
+    test('HTTP: /pressure - Retrieves pressure metrics', () async {
+      final response = await httpApi.pressure();
+      expect(response, isMap);
+    });
+
+    test('HTTP: /sessions - Retrieves session information', () async {
+      final response = await httpApi.sessions();
+      expect(response, isList);
+    });
+
+    test('HTTP: /sessions - Parses union types correctly', () async {
+      final response = await httpApi.sessions();
+      expect(response, isList);
+
+      // If there's an active session, verify its union properties
+      if (response.isNotEmpty) {
+        final session = response.first;
+        expect(
+          session.launchOptions,
+          isA<BrowserServerOptionsOrCDPLaunchOptions>(),
+        );
+        expect(session.routePath, isA<ListStringOrString>());
+
+        // Ensure toJson() doesn't throw
+        expect(session.toJson(), isMap);
+      }
+    });
+
+    test('HTTP Error Handling: Invalid token throws Exception', () async {
+      final badApi = BrowserlessHttpApi(
+        baseUrl: httpApi.baseUrl,
+        defaultToken: 'INVALID_TOKEN_123',
+      );
+      expect(
+        () async => await badApi.json.list(),
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'message',
+            contains('401'),
+          ),
+        ),
+      );
+    });
+
+    test(
+      'Unions: chromium_pdf accepts CDPLaunchOptions as launch parameter',
+      () async {
+        final launchOpts = CDPLaunchOptionsOrString.fromCDPLaunchOptions(
+          CDPLaunchOptions(),
+        );
+
+        final response = await httpApi.chromium.pdf(
+          launch: launchOpts,
+          body: {'html': '<h1>Test PDF with Options</h1>'},
+        );
+
+        expect(response, isA<Uint8List>());
+        expect(response.take(4).toList(), equals([37, 80, 68, 70]));
+      },
+    );
+
+    test('Unions: chromium_pdf accepts String as launch parameter', () async {
+      final launchOpts = CDPLaunchOptionsOrString.fromString(
+        '{"headless":true}',
+      );
+
+      final response = await httpApi.chromium.pdf(
+        launch: launchOpts,
+        body: {'html': '<h1>Test PDF with String Option</h1>'},
+      );
+
+      expect(response, isA<Uint8List>());
+    });
+
+    test('Unions: Serialization of PDFMargin (StringOrNum)', () {
+      final margin = PDFMargin(
+        top: StringOrNum.fromNum(10.5),
+        bottom: StringOrNum.fromString('20px'),
+      );
+
+      final json = margin.toJson();
+      expect(json['top'], equals(10.5));
+      expect(json['bottom'], equals('20px'));
+
+      final parsed = PDFMargin.fromJson(json);
+      expect(parsed.top?.asNum, equals(10.5));
+      expect(parsed.bottom?.asString, equals('20px'));
+    });
+
+    test(
+      'Unions: Serialization of CookieParam (CookiePartitionKeyOrString)',
+      () {
+        final cookie1 = CookieParam(
+          name: 'token',
+          value: 'abc',
+          partitionKey: CookiePartitionKeyOrString.fromString(
+            'https://example.com',
+          ),
+        );
+
+        final cookie2 = CookieParam(
+          name: 'session',
+          value: '123',
+          partitionKey: CookiePartitionKeyOrString.fromCookiePartitionKey(
+            CookiePartitionKey(
+              sourceOrigin: 'https://example.com',
+              hasCrossSiteAncestor: true,
+            ),
+          ),
+        );
+
+        expect(cookie1.toJson()['partitionKey'], equals('https://example.com'));
+        expect(
+          (cookie2.toJson()['partitionKey'] as Map)['hasCrossSiteAncestor'],
+          isTrue,
+        );
+
+        final parsed1 = CookieParam.fromJson(cookie1.toJson());
+        expect(parsed1.partitionKey?.asString, equals('https://example.com'));
+
+        final parsed2 = CookieParam.fromJson(cookie2.toJson());
+        expect(
+          parsed2.partitionKey?.asCookiePartitionKey?.hasCrossSiteAncestor,
+          isTrue,
+        );
+      },
+    );
+
+    test('HTTP: /meta - Retrieves system meta information', () async {
+      final response = await httpApi.meta();
+      expect(response, isMap);
+    });
+
+    test('HTTP: /metrics/total - Retrieves total metrics', () async {
+      final response = await httpApi.metrics.total();
+      expect(response, isMap);
+    });
+
+    test('HTTP: /json/protocol - Retrieves protocol information', () async {
+      final response = await httpApi.json.protocol();
+      expect(response, isMap);
+    });
+
+    test(
+      'HTTP: /json/version - Retrieves browser version information',
+      () async {
+        final response = await httpApi.json.version();
+        expect(response, isMap);
+        expect(response.containsKey('Browser'), isTrue);
+      },
+    );
+
+    test('HTTP: /json/new - Creates a session', () async {
+      final newSession = await httpApi.json.create();
+      expect(newSession, isMap);
+      expect(newSession.containsKey('id'), isTrue);
+    });
+
+    test('HTTP: /chromium/function - Runs custom puppeteer function', () async {
+      final response = await httpApi.chromium.function(
+        body: JSONSchema(
+          code:
+              'export default async ({ page, context }) => { return { status: "success" }; };',
+        ),
+      );
+      final json = jsonDecode(response);
+      expect(json['status'], equals('success'));
+    });
+
+    test('HTTP: /chromium/performance - Runs lighthouse performance', () async {
+      final response = await httpApi.chromium.performance(
+        body: {'url': 'https://example.com'},
+      );
+      expect(response, isMap);
     });
 
     // -------------------------------------------------------------------------

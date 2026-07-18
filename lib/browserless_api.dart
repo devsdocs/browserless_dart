@@ -159,7 +159,7 @@ class CookieParam {
   /// partitioned cookie is available in. In Firefox, it matches the
   /// source origin in the
   /// [ https://w3c.github.io/webdriver-bidi/#type-storage-PartitionKey PartitionKey].
-  final dynamic partitionKey;
+  final CookiePartitionKeyOrString? partitionKey;
 
   CookieParam({
     required this.name,
@@ -189,7 +189,9 @@ class CookieParam {
       expires: json['expires'],
       priority: json['priority'],
       sourceScheme: json['sourceScheme'],
-      partitionKey: json['partitionKey'],
+      partitionKey: json['partitionKey'] != null
+          ? CookiePartitionKeyOrString.fromJson(json['partitionKey'])
+          : null,
     );
   }
 
@@ -224,7 +226,9 @@ class CookieParam {
     if (sourceScheme != null) {
       map['sourceScheme'] = sourceScheme;
     }
-    map['partitionKey'] = partitionKey;
+    if (partitionKey != null) {
+      map['partitionKey'] = partitionKey?.toJson();
+    }
     return map;
   }
 }
@@ -280,7 +284,7 @@ class GoToOptions {
 
   /// When to consider waiting succeeds. Given an array of event strings, waiting
   /// is considered to be successful after all events have been fired.
-  final dynamic waitUntil;
+  final ListStringOrString? waitUntil;
 
   /// A signal object that allows you to cancel the call.
   final AbortSignal? signal;
@@ -298,7 +302,9 @@ class GoToOptions {
       referer: json['referer'],
       referrerPolicy: json['referrerPolicy'],
       timeout: json['timeout'],
-      waitUntil: json['waitUntil'],
+      waitUntil: json['waitUntil'] != null
+          ? ListStringOrString.fromJson(json['waitUntil'])
+          : null,
       signal: json['signal'] != null
           ? AbortSignal.fromJson(json['signal'])
           : null,
@@ -316,7 +322,9 @@ class GoToOptions {
     if (timeout != null) {
       map['timeout'] = timeout;
     }
-    map['waitUntil'] = waitUntil;
+    if (waitUntil != null) {
+      map['waitUntil'] = waitUntil?.toJson();
+    }
     if (signal != null) {
       map['signal'] = signal?.toJson();
     }
@@ -326,7 +334,7 @@ class GoToOptions {
 
 class AbortSignal {
   final bool aborted;
-  final dynamic onabort;
+  final Map<String, dynamic> onabort;
   final Map<String, dynamic> reason;
 
   AbortSignal({
@@ -550,7 +558,7 @@ class CDPLaunchOptions {
   final bool? devtools;
   final bool? dumpio;
   final Map<String, dynamic>? headless;
-  final dynamic ignoreDefaultArgs;
+  final ListStringOrBool? ignoreDefaultArgs;
   final bool? ignoreHTTPSErrors;
   final bool? acceptInsecureCerts;
   final num? slowMo;
@@ -582,7 +590,9 @@ class CDPLaunchOptions {
       devtools: json['devtools'],
       dumpio: json['dumpio'],
       headless: json['headless'],
-      ignoreDefaultArgs: json['ignoreDefaultArgs'],
+      ignoreDefaultArgs: json['ignoreDefaultArgs'] != null
+          ? ListStringOrBool.fromJson(json['ignoreDefaultArgs'])
+          : null,
       ignoreHTTPSErrors: json['ignoreHTTPSErrors'],
       acceptInsecureCerts: json['acceptInsecureCerts'],
       slowMo: json['slowMo'],
@@ -610,7 +620,9 @@ class CDPLaunchOptions {
     if (headless != null) {
       map['headless'] = headless;
     }
-    map['ignoreDefaultArgs'] = ignoreDefaultArgs;
+    if (ignoreDefaultArgs != null) {
+      map['ignoreDefaultArgs'] = ignoreDefaultArgs?.toJson();
+    }
     if (ignoreHTTPSErrors != null) {
       map['ignoreHTTPSErrors'] = ignoreHTTPSErrors;
     }
@@ -642,7 +654,7 @@ class BrowserServerOptions {
   final bool? devtools;
   final String? downloadsPath;
   final bool? headless;
-  final dynamic ignoreDefaultArgs;
+  final ListStringOrBool? ignoreDefaultArgs;
   final Map<String, dynamic>? proxy;
   final num? timeout;
   final String? tracesDir;
@@ -666,7 +678,9 @@ class BrowserServerOptions {
       devtools: json['devtools'],
       downloadsPath: json['downloadsPath'],
       headless: json['headless'],
-      ignoreDefaultArgs: json['ignoreDefaultArgs'],
+      ignoreDefaultArgs: json['ignoreDefaultArgs'] != null
+          ? ListStringOrBool.fromJson(json['ignoreDefaultArgs'])
+          : null,
       proxy: json['proxy'],
       timeout: json['timeout'],
       tracesDir: json['tracesDir'],
@@ -690,7 +704,9 @@ class BrowserServerOptions {
     if (headless != null) {
       map['headless'] = headless;
     }
-    map['ignoreDefaultArgs'] = ignoreDefaultArgs;
+    if (ignoreDefaultArgs != null) {
+      map['ignoreDefaultArgs'] = ignoreDefaultArgs?.toJson();
+    }
     if (proxy != null) {
       map['proxy'] = proxy;
     }
@@ -783,35 +799,37 @@ class CDPJSONPayload {
 }
 
 class PDFMargin {
-  final Map<String, dynamic>? top;
-  final Map<String, dynamic>? bottom;
-  final Map<String, dynamic>? left;
-  final Map<String, dynamic>? right;
+  final StringOrNum? top;
+  final StringOrNum? bottom;
+  final StringOrNum? left;
+  final StringOrNum? right;
 
   PDFMargin({this.top, this.bottom, this.left, this.right});
 
   factory PDFMargin.fromJson(Map<String, dynamic> json) {
     return PDFMargin(
-      top: json['top'],
-      bottom: json['bottom'],
-      left: json['left'],
-      right: json['right'],
+      top: json['top'] != null ? StringOrNum.fromJson(json['top']) : null,
+      bottom: json['bottom'] != null
+          ? StringOrNum.fromJson(json['bottom'])
+          : null,
+      left: json['left'] != null ? StringOrNum.fromJson(json['left']) : null,
+      right: json['right'] != null ? StringOrNum.fromJson(json['right']) : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
     if (top != null) {
-      map['top'] = top;
+      map['top'] = top?.toJson();
     }
     if (bottom != null) {
-      map['bottom'] = bottom;
+      map['bottom'] = bottom?.toJson();
     }
     if (left != null) {
-      map['left'] = left;
+      map['left'] = left?.toJson();
     }
     if (right != null) {
-      map['right'] = right;
+      map['right'] = right?.toJson();
     }
     return map;
   }
@@ -932,7 +950,7 @@ class Cookie {
   /// partitioned cookie is available in. In Firefox, it matches the
   /// source origin in the
   /// [ https://w3c.github.io/webdriver-bidi/#type-storage-PartitionKey PartitionKey].
-  final dynamic partitionKey;
+  final CookiePartitionKeyOrString? partitionKey;
 
   Cookie({
     required this.path,
@@ -966,7 +984,9 @@ class Cookie {
       sameSite: json['sameSite'],
       priority: json['priority'],
       sourceScheme: json['sourceScheme'],
-      partitionKey: json['partitionKey'],
+      partitionKey: json['partitionKey'] != null
+          ? CookiePartitionKeyOrString.fromJson(json['partitionKey'])
+          : null,
     );
   }
 
@@ -995,7 +1015,9 @@ class Cookie {
     if (sourceScheme != null) {
       map['sourceScheme'] = sourceScheme;
     }
-    map['partitionKey'] = partitionKey;
+    if (partitionKey != null) {
+      map['partitionKey'] = partitionKey?.toJson();
+    }
     return map;
   }
 }
@@ -1194,13 +1216,13 @@ class ScreenshotClip {
 }
 
 class IBrowserlessStats {
-  final Map<String, dynamic> cpu;
+  final num cpu;
   final num date;
   final num error;
   final num maxConcurrent;
   final num maxTime;
   final num meanTime;
-  final Map<String, dynamic> memory;
+  final num memory;
   final num minTime;
   final num queued;
   final num rejected;
@@ -1280,16 +1302,16 @@ class IBrowserlessStats {
 class BrowserlessSessionJSON {
   final String browser;
   final String browserId;
-  final Map<String, dynamic> id;
+  final String id;
   final String initialConnectURL;
-  final Map<String, dynamic> killURL;
-  final dynamic launchOptions;
+  final String killURL;
+  final BrowserServerOptionsOrCDPLaunchOptions launchOptions;
   final num numbConnected;
-  final dynamic routePath;
+  final ListStringOrString routePath;
   final num startedOn;
   final num timeAliveMs;
   final String? trackingId;
-  final Map<String, dynamic> userDataDir;
+  final String userDataDir;
 
   BrowserlessSessionJSON({
     required this.browser,
@@ -1313,9 +1335,11 @@ class BrowserlessSessionJSON {
       id: json['id'],
       initialConnectURL: json['initialConnectURL'],
       killURL: json['killURL'],
-      launchOptions: json['launchOptions'],
+      launchOptions: BrowserServerOptionsOrCDPLaunchOptions.fromJson(
+        json['launchOptions'],
+      ),
       numbConnected: json['numbConnected'],
-      routePath: json['routePath'],
+      routePath: ListStringOrString.fromJson(json['routePath']),
       startedOn: json['startedOn'],
       timeAliveMs: json['timeAliveMs'],
       trackingId: json['trackingId'],
@@ -1330,9 +1354,9 @@ class BrowserlessSessionJSON {
     map['id'] = id;
     map['initialConnectURL'] = initialConnectURL;
     map['killURL'] = killURL;
-    map['launchOptions'] = launchOptions;
+    map['launchOptions'] = launchOptions.toJson();
     map['numbConnected'] = numbConnected;
-    map['routePath'] = routePath;
+    map['routePath'] = routePath.toJson();
     map['startedOn'] = startedOn;
     map['timeAliveMs'] = timeAliveMs;
     if (trackingId != null) {
@@ -1343,22 +1367,24 @@ class BrowserlessSessionJSON {
   }
 }
 
-/// REST API Client for Browserless v2.55.0
-class BrowserlessHttpApi {
+class BrowserlessChromiumHttpApi {
   final String baseUrl;
   final String? defaultToken;
-  final http.Client _client = http.Client();
-
-  BrowserlessHttpApi({required this.baseUrl, this.defaultToken});
+  final http.Client _client;
+  BrowserlessChromiumHttpApi({
+    required this.baseUrl,
+    this.defaultToken,
+    required this._client,
+  });
 
   /// HTTP Method: POST
   /// A JSON-based API. Given a "url" or "html" field, runs and returns HTML content after the page has loaded and JavaScript has parsed.
   ///
   /// **Note:** This endpoint is also available at: `/content` for backwards compatibility.
   /// Summary: /chromium/content
-  Future<String> chromium_content({
+  Future<String> content({
     bool? blockAds,
-    dynamic launch,
+    CDPLaunchOptionsOrString? launch,
     String? profile,
     num? timeout,
     String? token,
@@ -1415,9 +1441,9 @@ class BrowserlessHttpApi {
   ///
   /// **Note:** This endpoint is also available at: `/download` for backwards compatibility.
   /// Summary: /chromium/download
-  Future<String> chromium_download({
+  Future<String> download({
     bool? blockAds,
-    dynamic launch,
+    CDPLaunchOptionsOrString? launch,
     String? profile,
     num? timeout,
     String? token,
@@ -1473,9 +1499,9 @@ class BrowserlessHttpApi {
   ///
   /// **Note:** This endpoint is also available at: `/function` for backwards compatibility.
   /// Summary: /chromium/function
-  Future<String> chromium_function({
+  Future<String> function({
     bool? blockAds,
-    dynamic launch,
+    CDPLaunchOptionsOrString? launch,
     String? profile,
     num? timeout,
     String? token,
@@ -1522,116 +1548,6 @@ class BrowserlessHttpApi {
     return response.body;
   }
 
-  /// HTTP Method: GET
-  /// Returns a JSON payload that acts as a pass-through to the DevTools /json/list HTTP API in Chromium and Chrome.
-  /// Browserless crafts this payload so that remote clients can connect to the underlying "webSocketDebuggerUrl"
-  /// properly, excluding any API tokens in that URL. If under authentication be sure to include your authorization.
-  /// Summary: /json/list
-  Future<List<CDPJSONPayload>> json_list({dynamic body}) async {
-    final queryParams = <String, String>{};
-    if (defaultToken != null) {
-      queryParams['token'] = defaultToken!;
-    }
-    final pathUrl = '/json/list';
-    final uri = Uri.parse(
-      '$baseUrl$pathUrl',
-    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-    final request = http.Request('GET', uri);
-    if (body != null) {
-      request.headers['Content-Type'] = 'application/json';
-      request.body = jsonEncode(body);
-    }
-    final streamedResponse = await _client.send(request);
-    final response = await http.Response.fromStream(streamedResponse);
-    if (response.statusCode != 200 && response.statusCode != 204) {
-      throw Exception('HTTP ${response.statusCode}: ${response.body}');
-    }
-    if (response.statusCode == 204) return [];
-    return (jsonDecode(response.body) as List)
-        .map((i) => CDPJSONPayload.fromJson(i))
-        .toList();
-  }
-
-  /// HTTP Method: PUT
-  /// Returns a JSON payload that acts as a pass-through to the DevTools /json/new HTTP API in Chromium.
-  /// Browserless mocks this payload so that remote clients can connect to the underlying "webSocketDebuggerUrl"
-  /// which will cause Browserless to start the browser and proxy that request into a blank page.
-  /// Summary: /json/new
-  Future<Map<String, dynamic>> json_new({dynamic body}) async {
-    final queryParams = <String, String>{};
-    if (defaultToken != null) {
-      queryParams['token'] = defaultToken!;
-    }
-    final pathUrl = '/json/new';
-    final uri = Uri.parse(
-      '$baseUrl$pathUrl',
-    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-    final request = http.Request('PUT', uri);
-    if (body != null) {
-      request.headers['Content-Type'] = 'application/json';
-      request.body = jsonEncode(body);
-    }
-    final streamedResponse = await _client.send(request);
-    final response = await http.Response.fromStream(streamedResponse);
-    if (response.statusCode != 200 && response.statusCode != 204) {
-      throw Exception('HTTP ${response.statusCode}: ${response.body}');
-    }
-    if (response.statusCode == 204) return {};
-    return jsonDecode(response.body);
-  }
-
-  /// HTTP Method: GET
-  /// Returns Protocol JSON meta-data that Chrome and Chromium come with.
-  /// Summary: /json/protocol
-  Future<Map<String, dynamic>> json_protocol({dynamic body}) async {
-    final queryParams = <String, String>{};
-    if (defaultToken != null) {
-      queryParams['token'] = defaultToken!;
-    }
-    final pathUrl = '/json/protocol';
-    final uri = Uri.parse(
-      '$baseUrl$pathUrl',
-    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-    final request = http.Request('GET', uri);
-    if (body != null) {
-      request.headers['Content-Type'] = 'application/json';
-      request.body = jsonEncode(body);
-    }
-    final streamedResponse = await _client.send(request);
-    final response = await http.Response.fromStream(streamedResponse);
-    if (response.statusCode != 200 && response.statusCode != 204) {
-      throw Exception('HTTP ${response.statusCode}: ${response.body}');
-    }
-    if (response.statusCode == 204) return {};
-    return jsonDecode(response.body);
-  }
-
-  /// HTTP Method: GET
-  /// Returns a JSON payload that acts as a pass-through to the DevTools /json/version protocol in Chrome and Chromium.
-  /// Summary: /json/version
-  Future<Map<String, dynamic>> json_version({dynamic body}) async {
-    final queryParams = <String, String>{};
-    if (defaultToken != null) {
-      queryParams['token'] = defaultToken!;
-    }
-    final pathUrl = '/json/version';
-    final uri = Uri.parse(
-      '$baseUrl$pathUrl',
-    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-    final request = http.Request('GET', uri);
-    if (body != null) {
-      request.headers['Content-Type'] = 'application/json';
-      request.body = jsonEncode(body);
-    }
-    final streamedResponse = await _client.send(request);
-    final response = await http.Response.fromStream(streamedResponse);
-    if (response.statusCode != 200 && response.statusCode != 204) {
-      throw Exception('HTTP ${response.statusCode}: ${response.body}');
-    }
-    if (response.statusCode == 204) return {};
-    return jsonDecode(response.body);
-  }
-
   /// HTTP Method: POST
   /// A JSON-based API for getting a PDF binary from either a supplied
   /// "url" or "html" payload in your request. Many options exist for
@@ -1640,9 +1556,9 @@ class BrowserlessHttpApi {
   ///
   /// **Note:** This endpoint is also available at: `/pdf` for backwards compatibility.
   /// Summary: /chromium/pdf
-  Future<Uint8List> chromium_pdf({
+  Future<Uint8List> pdf({
     bool? blockAds,
-    dynamic launch,
+    CDPLaunchOptionsOrString? launch,
     String? profile,
     num? timeout,
     String? token,
@@ -1694,9 +1610,9 @@ class BrowserlessHttpApi {
   ///
   /// **Note:** This endpoint is also available at: `/performance` for backwards compatibility.
   /// Summary: /chromium/performance
-  Future<Map<String, dynamic>> chromium_performance({
+  Future<Map<String, dynamic>> performance({
     bool? blockAds,
-    dynamic launch,
+    CDPLaunchOptionsOrString? launch,
     String? profile,
     num? timeout,
     String? token,
@@ -1750,9 +1666,9 @@ class BrowserlessHttpApi {
   ///
   /// **Note:** This endpoint is also available at: `/scrape` for backwards compatibility.
   /// Summary: /chromium/scrape
-  Future<Map<String, dynamic>> chromium_scrape({
+  Future<Map<String, dynamic>> scrape({
     bool? blockAds,
-    dynamic launch,
+    CDPLaunchOptionsOrString? launch,
     String? profile,
     num? timeout,
     String? token,
@@ -1806,9 +1722,9 @@ class BrowserlessHttpApi {
   ///
   /// **Note:** This endpoint is also available at: `/screenshot` for backwards compatibility.
   /// Summary: /chromium/screenshot
-  Future<Uint8List> chromium_screenshot({
+  Future<Uint8List> screenshot({
     bool? blockAds,
-    dynamic launch,
+    CDPLaunchOptionsOrString? launch,
     String? profile,
     num? timeout,
     String? token,
@@ -1854,6 +1770,454 @@ class BrowserlessHttpApi {
     if (response.statusCode == 204) return Uint8List(0);
     return response.bodyBytes;
   }
+}
+
+class BrowserlessJsonHttpApi {
+  final String baseUrl;
+  final String? defaultToken;
+  final http.Client _client;
+  BrowserlessJsonHttpApi({
+    required this.baseUrl,
+    this.defaultToken,
+    required this._client,
+  });
+
+  /// HTTP Method: GET
+  /// Returns a JSON payload that acts as a pass-through to the DevTools /json/list HTTP API in Chromium and Chrome.
+  /// Browserless crafts this payload so that remote clients can connect to the underlying "webSocketDebuggerUrl"
+  /// properly, excluding any API tokens in that URL. If under authentication be sure to include your authorization.
+  /// Summary: /json/list
+  Future<List<CDPJSONPayload>> list({dynamic body}) async {
+    final queryParams = <String, String>{};
+    if (defaultToken != null) {
+      queryParams['token'] = defaultToken!;
+    }
+    final pathUrl = '/json/list';
+    final uri = Uri.parse(
+      '$baseUrl$pathUrl',
+    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+    final request = http.Request('GET', uri);
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+    final streamedResponse = await _client.send(request);
+    final response = await http.Response.fromStream(streamedResponse);
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception('HTTP ${response.statusCode}: ${response.body}');
+    }
+    if (response.statusCode == 204) return [];
+    return (jsonDecode(response.body) as List)
+        .map((i) => CDPJSONPayload.fromJson(i))
+        .toList();
+  }
+
+  /// HTTP Method: PUT
+  /// Returns a JSON payload that acts as a pass-through to the DevTools /json/new HTTP API in Chromium.
+  /// Browserless mocks this payload so that remote clients can connect to the underlying "webSocketDebuggerUrl"
+  /// which will cause Browserless to start the browser and proxy that request into a blank page.
+  /// Summary: /json/new
+  Future<Map<String, dynamic>> create({dynamic body}) async {
+    final queryParams = <String, String>{};
+    if (defaultToken != null) {
+      queryParams['token'] = defaultToken!;
+    }
+    final pathUrl = '/json/new';
+    final uri = Uri.parse(
+      '$baseUrl$pathUrl',
+    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+    final request = http.Request('PUT', uri);
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+    final streamedResponse = await _client.send(request);
+    final response = await http.Response.fromStream(streamedResponse);
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception('HTTP ${response.statusCode}: ${response.body}');
+    }
+    if (response.statusCode == 204) return {};
+    return jsonDecode(response.body);
+  }
+
+  /// HTTP Method: GET
+  /// Returns Protocol JSON meta-data that Chrome and Chromium come with.
+  /// Summary: /json/protocol
+  Future<Map<String, dynamic>> protocol({dynamic body}) async {
+    final queryParams = <String, String>{};
+    if (defaultToken != null) {
+      queryParams['token'] = defaultToken!;
+    }
+    final pathUrl = '/json/protocol';
+    final uri = Uri.parse(
+      '$baseUrl$pathUrl',
+    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+    final request = http.Request('GET', uri);
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+    final streamedResponse = await _client.send(request);
+    final response = await http.Response.fromStream(streamedResponse);
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception('HTTP ${response.statusCode}: ${response.body}');
+    }
+    if (response.statusCode == 204) return {};
+    return jsonDecode(response.body);
+  }
+
+  /// HTTP Method: GET
+  /// Returns a JSON payload that acts as a pass-through to the DevTools /json/version protocol in Chrome and Chromium.
+  /// Summary: /json/version
+  Future<Map<String, dynamic>> version({dynamic body}) async {
+    final queryParams = <String, String>{};
+    if (defaultToken != null) {
+      queryParams['token'] = defaultToken!;
+    }
+    final pathUrl = '/json/version';
+    final uri = Uri.parse(
+      '$baseUrl$pathUrl',
+    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+    final request = http.Request('GET', uri);
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+    final streamedResponse = await _client.send(request);
+    final response = await http.Response.fromStream(streamedResponse);
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception('HTTP ${response.statusCode}: ${response.body}');
+    }
+    if (response.statusCode == 204) return {};
+    return jsonDecode(response.body);
+  }
+}
+
+class BrowserlessMetricsHttpApi {
+  final String baseUrl;
+  final String? defaultToken;
+  final http.Client _client;
+  BrowserlessMetricsHttpApi({
+    required this.baseUrl,
+    this.defaultToken,
+    required this._client,
+  });
+
+  /// HTTP Method: GET
+  /// Gets total metric details summed from the time the server started.
+  /// Summary: /metrics/total
+  Future<Map<String, dynamic>> total({dynamic body}) async {
+    final queryParams = <String, String>{};
+    if (defaultToken != null) {
+      queryParams['token'] = defaultToken!;
+    }
+    final pathUrl = '/metrics/total';
+    final uri = Uri.parse(
+      '$baseUrl$pathUrl',
+    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+    final request = http.Request('GET', uri);
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+    final streamedResponse = await _client.send(request);
+    final response = await http.Response.fromStream(streamedResponse);
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception('HTTP ${response.statusCode}: ${response.body}');
+    }
+    if (response.statusCode == 204) return {};
+    return jsonDecode(response.body);
+  }
+
+  /// HTTP Method: GET
+  /// Returns a list of metric details as far back as possible.
+  /// Summary: /metrics
+  Future<List<IBrowserlessStats>> call({dynamic body}) async {
+    final queryParams = <String, String>{};
+    if (defaultToken != null) {
+      queryParams['token'] = defaultToken!;
+    }
+    final pathUrl = '/metrics';
+    final uri = Uri.parse(
+      '$baseUrl$pathUrl',
+    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+    final request = http.Request('GET', uri);
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+    final streamedResponse = await _client.send(request);
+    final response = await http.Response.fromStream(streamedResponse);
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception('HTTP ${response.statusCode}: ${response.body}');
+    }
+    if (response.statusCode == 204) return [];
+    return (jsonDecode(response.body) as List)
+        .map((i) => IBrowserlessStats.fromJson(i))
+        .toList();
+  }
+}
+
+class BrowserlessDevtoolsWebSocketApi {
+  final String baseUrl;
+  final String? defaultToken;
+  BrowserlessDevtoolsWebSocketApi({required this.baseUrl, this.defaultToken});
+
+  /// Protocol: WebSocket
+  /// Connect to an already-running Chromium process with a library like
+  /// puppeteer, or others, that work over chrome-devtools-protocol. Chromium
+  /// must already be launched in order to not return a 404.
+  /// Summary: /devtools/browser/*
+  WebSocketChannel browser({
+    bool? blockAds,
+    CDPLaunchOptionsOrString? launch,
+    String? profile,
+    num? timeout,
+    String? token,
+    String? trackingId,
+    dynamic body,
+  }) {
+    final queryParams = <String, String>{};
+    if (defaultToken != null) {
+      queryParams['token'] = defaultToken!;
+    }
+    if (blockAds != null) {
+      queryParams['blockAds'] = blockAds.toString();
+    }
+    if (launch != null) {
+      queryParams['launch'] = launch.toString();
+    }
+    if (profile != null) {
+      queryParams['profile'] = profile.toString();
+    }
+    if (timeout != null) {
+      queryParams['timeout'] = timeout.toString();
+    }
+    if (token != null) {
+      queryParams['token'] = token.toString();
+    }
+    if (trackingId != null) {
+      queryParams['trackingId'] = trackingId.toString();
+    }
+    final pathUrl = '/devtools/browser/*';
+    final uri = Uri.parse(
+      '$baseUrl$pathUrl',
+    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+    final wsUri = uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws');
+    return WebSocketChannel.connect(wsUri);
+  }
+
+  /// Protocol: WebSocket
+  /// Connect to an existing page in Chromium with a library like
+  /// chrome-remote-interface or others that work the page websocketDebugger
+  /// URL. You can get this unique URL by calling the /json/list API
+  /// or by finding the page's unique ID from your library of choice.
+  /// Summary: /devtools/page/*
+  WebSocketChannel page({
+    bool? blockAds,
+    CDPLaunchOptionsOrString? launch,
+    String? profile,
+    num? timeout,
+    String? token,
+    String? trackingId,
+    dynamic body,
+  }) {
+    final queryParams = <String, String>{};
+    if (defaultToken != null) {
+      queryParams['token'] = defaultToken!;
+    }
+    if (blockAds != null) {
+      queryParams['blockAds'] = blockAds.toString();
+    }
+    if (launch != null) {
+      queryParams['launch'] = launch.toString();
+    }
+    if (profile != null) {
+      queryParams['profile'] = profile.toString();
+    }
+    if (timeout != null) {
+      queryParams['timeout'] = timeout.toString();
+    }
+    if (token != null) {
+      queryParams['token'] = token.toString();
+    }
+    if (trackingId != null) {
+      queryParams['trackingId'] = trackingId.toString();
+    }
+    final pathUrl = '/devtools/page/*';
+    final uri = Uri.parse(
+      '$baseUrl$pathUrl',
+    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+    final wsUri = uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws');
+    return WebSocketChannel.connect(wsUri);
+  }
+}
+
+class BrowserlessChromiumWebSocketApi {
+  final String baseUrl;
+  final String? defaultToken;
+  BrowserlessChromiumWebSocketApi({required this.baseUrl, this.defaultToken});
+
+  /// Protocol: WebSocket
+  /// Launch and connect to Chromium with a library like puppeteer or others that work over chrome-devtools-protocol.
+  ///
+  /// **Note:** This endpoint is also available at: `/` for backwards compatibility.
+  /// Summary: /chromium
+  WebSocketChannel call({
+    bool? blockAds,
+    CDPLaunchOptionsOrString? launch,
+    String? profile,
+    num? timeout,
+    String? token,
+    String? trackingId,
+    dynamic body,
+  }) {
+    final queryParams = <String, String>{};
+    if (defaultToken != null) {
+      queryParams['token'] = defaultToken!;
+    }
+    if (blockAds != null) {
+      queryParams['blockAds'] = blockAds.toString();
+    }
+    if (launch != null) {
+      queryParams['launch'] = launch.toString();
+    }
+    if (profile != null) {
+      queryParams['profile'] = profile.toString();
+    }
+    if (timeout != null) {
+      queryParams['timeout'] = timeout.toString();
+    }
+    if (token != null) {
+      queryParams['token'] = token.toString();
+    }
+    if (trackingId != null) {
+      queryParams['trackingId'] = trackingId.toString();
+    }
+    final pathUrl = '/chromium';
+    final uri = Uri.parse(
+      '$baseUrl$pathUrl',
+    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+    final wsUri = uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws');
+    return WebSocketChannel.connect(wsUri);
+  }
+
+  /// Protocol: WebSocket
+  /// Connect to Chromium with any playwright style library.
+  ///
+  /// **Note:** This endpoint is also available at: `/playwright/chromium` for backwards compatibility.
+  /// Summary: /chromium/playwright
+  WebSocketChannel playwright({
+    bool? blockAds,
+    BrowserServerOptionsOrString? launch,
+    String? profile,
+    num? timeout,
+    String? token,
+    String? trackingId,
+    dynamic body,
+  }) {
+    final queryParams = <String, String>{};
+    if (defaultToken != null) {
+      queryParams['token'] = defaultToken!;
+    }
+    if (blockAds != null) {
+      queryParams['blockAds'] = blockAds.toString();
+    }
+    if (launch != null) {
+      queryParams['launch'] = launch.toString();
+    }
+    if (profile != null) {
+      queryParams['profile'] = profile.toString();
+    }
+    if (timeout != null) {
+      queryParams['timeout'] = timeout.toString();
+    }
+    if (token != null) {
+      queryParams['token'] = token.toString();
+    }
+    if (trackingId != null) {
+      queryParams['trackingId'] = trackingId.toString();
+    }
+    final pathUrl = '/chromium/playwright';
+    final uri = Uri.parse(
+      '$baseUrl$pathUrl',
+    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+    final wsUri = uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws');
+    return WebSocketChannel.connect(wsUri);
+  }
+}
+
+class BrowserlessFunctionWebSocketApi {
+  final String baseUrl;
+  final String? defaultToken;
+  BrowserlessFunctionWebSocketApi({required this.baseUrl, this.defaultToken});
+
+  /// Protocol: WebSocket
+  /// Internally used by the POST /function API to connect the underlying client-side code to. Not intended for direct use but documented for completeness and to distinguish between other reconnect style calls.
+  /// Summary: /function/connect/*
+  WebSocketChannel connect({
+    bool? blockAds,
+    CDPLaunchOptionsOrString? launch,
+    String? profile,
+    num? timeout,
+    String? token,
+    String? trackingId,
+    dynamic body,
+  }) {
+    final queryParams = <String, String>{};
+    if (defaultToken != null) {
+      queryParams['token'] = defaultToken!;
+    }
+    if (blockAds != null) {
+      queryParams['blockAds'] = blockAds.toString();
+    }
+    if (launch != null) {
+      queryParams['launch'] = launch.toString();
+    }
+    if (profile != null) {
+      queryParams['profile'] = profile.toString();
+    }
+    if (timeout != null) {
+      queryParams['timeout'] = timeout.toString();
+    }
+    if (token != null) {
+      queryParams['token'] = token.toString();
+    }
+    if (trackingId != null) {
+      queryParams['trackingId'] = trackingId.toString();
+    }
+    final pathUrl = '/function/connect/*';
+    final uri = Uri.parse(
+      '$baseUrl$pathUrl',
+    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
+    final wsUri = uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws');
+    return WebSocketChannel.connect(wsUri);
+  }
+}
+
+/// REST API Client for Browserless v2.55.0
+class BrowserlessHttpApi {
+  final String baseUrl;
+  final String? defaultToken;
+  final http.Client _client = http.Client();
+
+  late final BrowserlessChromiumHttpApi chromium = BrowserlessChromiumHttpApi(
+    baseUrl: baseUrl,
+    defaultToken: defaultToken,
+    client: _client,
+  );
+  late final BrowserlessJsonHttpApi json = BrowserlessJsonHttpApi(
+    baseUrl: baseUrl,
+    defaultToken: defaultToken,
+    client: _client,
+  );
+  late final BrowserlessMetricsHttpApi metrics = BrowserlessMetricsHttpApi(
+    baseUrl: baseUrl,
+    defaultToken: defaultToken,
+    client: _client,
+  );
+
+  BrowserlessHttpApi({required this.baseUrl, this.defaultToken});
 
   /// HTTP Method: GET
   /// Returns a simple "204" HTTP code, with no response, indicating that the service itself is up and running.
@@ -1911,10 +2275,10 @@ class BrowserlessHttpApi {
   /// HTTP Method: GET
   /// Kill running sessions based on BrowserId or TrackingId.
   /// Summary: /kill/+([0-9a-zA-Z-_])
-  Future<String> kill_0_9a_zA_Z({
+  Future<String> kill({
     bool? blockAds,
     String? browserId,
-    dynamic launch,
+    BrowserServerOptionsOrCDPLaunchOptionsOrString? launch,
     String? profile,
     num? timeout,
     String? token,
@@ -1991,60 +2355,6 @@ class BrowserlessHttpApi {
   }
 
   /// HTTP Method: GET
-  /// Gets total metric details summed from the time the server started.
-  /// Summary: /metrics/total
-  Future<Map<String, dynamic>> metrics_total({dynamic body}) async {
-    final queryParams = <String, String>{};
-    if (defaultToken != null) {
-      queryParams['token'] = defaultToken!;
-    }
-    final pathUrl = '/metrics/total';
-    final uri = Uri.parse(
-      '$baseUrl$pathUrl',
-    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-    final request = http.Request('GET', uri);
-    if (body != null) {
-      request.headers['Content-Type'] = 'application/json';
-      request.body = jsonEncode(body);
-    }
-    final streamedResponse = await _client.send(request);
-    final response = await http.Response.fromStream(streamedResponse);
-    if (response.statusCode != 200 && response.statusCode != 204) {
-      throw Exception('HTTP ${response.statusCode}: ${response.body}');
-    }
-    if (response.statusCode == 204) return {};
-    return jsonDecode(response.body);
-  }
-
-  /// HTTP Method: GET
-  /// Returns a list of metric details as far back as possible.
-  /// Summary: /metrics
-  Future<List<IBrowserlessStats>> metrics({dynamic body}) async {
-    final queryParams = <String, String>{};
-    if (defaultToken != null) {
-      queryParams['token'] = defaultToken!;
-    }
-    final pathUrl = '/metrics';
-    final uri = Uri.parse(
-      '$baseUrl$pathUrl',
-    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-    final request = http.Request('GET', uri);
-    if (body != null) {
-      request.headers['Content-Type'] = 'application/json';
-      request.body = jsonEncode(body);
-    }
-    final streamedResponse = await _client.send(request);
-    final response = await http.Response.fromStream(streamedResponse);
-    if (response.statusCode != 200 && response.statusCode != 204) {
-      throw Exception('HTTP ${response.statusCode}: ${response.body}');
-    }
-    if (response.statusCode == 204) return [];
-    return (jsonDecode(response.body) as List)
-        .map((i) => IBrowserlessStats.fromJson(i))
-        .toList();
-  }
-
-  /// HTTP Method: GET
   /// Returns a JSON body of stats related to the pressure being exerted on the instance. This route is dynamic based upon the supplied "Accept" header, and will either return a human-readable message if the "Accept" header is set to "text/plain", or the default JSON body and a 200 HTTP code.
   ///
   /// When Accept is set to "text/plain" a human-readable message is sent back describing the state of the container, and either a "200" code (indicating "ok") or a "503" code (indicating that the service is unavailable due to load).
@@ -2079,7 +2389,7 @@ class BrowserlessHttpApi {
   /// Summary: /sessions
   Future<List<BrowserlessSessionJSON>> sessions({
     bool? blockAds,
-    dynamic launch,
+    BrowserServerOptionsOrCDPLaunchOptionsOrString? launch,
     String? profile,
     num? timeout,
     String? token,
@@ -2131,7 +2441,7 @@ class BrowserlessHttpApi {
   /// HTTP Method: GET
   /// Serves static files inside of this "static" directory. Content-types will vary depending on the type =of file being returned.
   /// Summary: /
-  Future<String> root({dynamic body}) async {
+  Future<String> call({dynamic body}) async {
     final queryParams = <String, String>{};
     if (defaultToken != null) {
       queryParams['token'] = defaultToken!;
@@ -2160,224 +2470,344 @@ class BrowserlessWebSocketApi {
   final String baseUrl;
   final String? defaultToken;
 
+  late final BrowserlessDevtoolsWebSocketApi devtools =
+      BrowserlessDevtoolsWebSocketApi(
+        baseUrl: baseUrl,
+        defaultToken: defaultToken,
+      );
+  late final BrowserlessChromiumWebSocketApi chromium =
+      BrowserlessChromiumWebSocketApi(
+        baseUrl: baseUrl,
+        defaultToken: defaultToken,
+      );
+  late final BrowserlessFunctionWebSocketApi function =
+      BrowserlessFunctionWebSocketApi(
+        baseUrl: baseUrl,
+        defaultToken: defaultToken,
+      );
+
   BrowserlessWebSocketApi({required this.baseUrl, this.defaultToken});
+}
 
-  /// Protocol: WebSocket
-  /// Connect to an already-running Chromium process with a library like
-  /// puppeteer, or others, that work over chrome-devtools-protocol. Chromium
-  /// must already be launched in order to not return a 404.
-  /// Summary: /devtools/browser/*
-  WebSocketChannel devtools_browser({
-    bool? blockAds,
-    dynamic launch,
-    String? profile,
-    num? timeout,
-    String? token,
-    String? trackingId,
-    dynamic body,
-  }) {
-    final queryParams = <String, String>{};
-    if (defaultToken != null) {
-      queryParams['token'] = defaultToken!;
-    }
-    if (blockAds != null) {
-      queryParams['blockAds'] = blockAds.toString();
-    }
-    if (launch != null) {
-      queryParams['launch'] = launch.toString();
-    }
-    if (profile != null) {
-      queryParams['profile'] = profile.toString();
-    }
-    if (timeout != null) {
-      queryParams['timeout'] = timeout.toString();
-    }
-    if (token != null) {
-      queryParams['token'] = token.toString();
-    }
-    if (trackingId != null) {
-      queryParams['trackingId'] = trackingId.toString();
-    }
-    final pathUrl = '/devtools/browser/*';
-    final uri = Uri.parse(
-      '$baseUrl$pathUrl',
-    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-    final wsUri = uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws');
-    return WebSocketChannel.connect(wsUri);
+class CookiePartitionKeyOrString {
+  final CookiePartitionKey? asCookiePartitionKey;
+  final String? asString;
+
+  CookiePartitionKeyOrString.fromCookiePartitionKey(this.asCookiePartitionKey)
+    : asString = null;
+  CookiePartitionKeyOrString.fromString(this.asString)
+    : asCookiePartitionKey = null;
+
+  dynamic toJson() {
+    if (asCookiePartitionKey != null) return asCookiePartitionKey!.toJson();
+    if (asString != null) return asString;
+    return null;
   }
 
-  /// Protocol: WebSocket
-  /// Launch and connect to Chromium with a library like puppeteer or others that work over chrome-devtools-protocol.
-  ///
-  /// **Note:** This endpoint is also available at: `/` for backwards compatibility.
-  /// Summary: /chromium
-  WebSocketChannel chromium({
-    bool? blockAds,
-    dynamic launch,
-    String? profile,
-    num? timeout,
-    String? token,
-    String? trackingId,
-    dynamic body,
-  }) {
-    final queryParams = <String, String>{};
-    if (defaultToken != null) {
-      queryParams['token'] = defaultToken!;
-    }
-    if (blockAds != null) {
-      queryParams['blockAds'] = blockAds.toString();
-    }
-    if (launch != null) {
-      queryParams['launch'] = launch.toString();
-    }
-    if (profile != null) {
-      queryParams['profile'] = profile.toString();
-    }
-    if (timeout != null) {
-      queryParams['timeout'] = timeout.toString();
-    }
-    if (token != null) {
-      queryParams['token'] = token.toString();
-    }
-    if (trackingId != null) {
-      queryParams['trackingId'] = trackingId.toString();
-    }
-    final pathUrl = '/chromium';
-    final uri = Uri.parse(
-      '$baseUrl$pathUrl',
-    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-    final wsUri = uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws');
-    return WebSocketChannel.connect(wsUri);
+  @override
+  String toString() {
+    final val = toJson();
+    if (val is String) return val;
+    return jsonEncode(val);
   }
 
-  /// Protocol: WebSocket
-  /// Internally used by the POST /function API to connect the underlying client-side code to. Not intended for direct use but documented for completeness and to distinguish between other reconnect style calls.
-  /// Summary: /function/connect/*
-  WebSocketChannel function_connect({
-    bool? blockAds,
-    dynamic launch,
-    String? profile,
-    num? timeout,
-    String? token,
-    String? trackingId,
-    dynamic body,
-  }) {
-    final queryParams = <String, String>{};
-    if (defaultToken != null) {
-      queryParams['token'] = defaultToken!;
+  factory CookiePartitionKeyOrString.fromJson(dynamic json) {
+    if (json == null) {
+      throw Exception('Cannot parse null as CookiePartitionKeyOrString');
     }
-    if (blockAds != null) {
-      queryParams['blockAds'] = blockAds.toString();
+    if (json is Map<String, dynamic>) {
+      try {
+        return CookiePartitionKeyOrString.fromCookiePartitionKey(
+          CookiePartitionKey.fromJson(json),
+        );
+      } catch (_) {}
     }
-    if (launch != null) {
-      queryParams['launch'] = launch.toString();
-    }
-    if (profile != null) {
-      queryParams['profile'] = profile.toString();
-    }
-    if (timeout != null) {
-      queryParams['timeout'] = timeout.toString();
-    }
-    if (token != null) {
-      queryParams['token'] = token.toString();
-    }
-    if (trackingId != null) {
-      queryParams['trackingId'] = trackingId.toString();
-    }
-    final pathUrl = '/function/connect/*';
-    final uri = Uri.parse(
-      '$baseUrl$pathUrl',
-    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-    final wsUri = uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws');
-    return WebSocketChannel.connect(wsUri);
+    if (json is String) return CookiePartitionKeyOrString.fromString(json);
+    throw Exception(
+      'Invalid type for CookiePartitionKeyOrString: ${json.runtimeType}',
+    );
+  }
+}
+
+class ListStringOrString {
+  final List<String>? asListString;
+  final String? asString;
+
+  ListStringOrString.fromListString(this.asListString) : asString = null;
+  ListStringOrString.fromString(this.asString) : asListString = null;
+
+  dynamic toJson() {
+    if (asListString != null) return asListString;
+    if (asString != null) return asString;
+    return null;
   }
 
-  /// Protocol: WebSocket
-  /// Connect to an existing page in Chromium with a library like
-  /// chrome-remote-interface or others that work the page websocketDebugger
-  /// URL. You can get this unique URL by calling the /json/list API
-  /// or by finding the page's unique ID from your library of choice.
-  /// Summary: /devtools/page/*
-  WebSocketChannel devtools_page({
-    bool? blockAds,
-    dynamic launch,
-    String? profile,
-    num? timeout,
-    String? token,
-    String? trackingId,
-    dynamic body,
-  }) {
-    final queryParams = <String, String>{};
-    if (defaultToken != null) {
-      queryParams['token'] = defaultToken!;
-    }
-    if (blockAds != null) {
-      queryParams['blockAds'] = blockAds.toString();
-    }
-    if (launch != null) {
-      queryParams['launch'] = launch.toString();
-    }
-    if (profile != null) {
-      queryParams['profile'] = profile.toString();
-    }
-    if (timeout != null) {
-      queryParams['timeout'] = timeout.toString();
-    }
-    if (token != null) {
-      queryParams['token'] = token.toString();
-    }
-    if (trackingId != null) {
-      queryParams['trackingId'] = trackingId.toString();
-    }
-    final pathUrl = '/devtools/page/*';
-    final uri = Uri.parse(
-      '$baseUrl$pathUrl',
-    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-    final wsUri = uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws');
-    return WebSocketChannel.connect(wsUri);
+  @override
+  String toString() {
+    final val = toJson();
+    if (val is String) return val;
+    return jsonEncode(val);
   }
 
-  /// Protocol: WebSocket
-  /// Connect to Chromium with any playwright style library.
-  ///
-  /// **Note:** This endpoint is also available at: `/playwright/chromium` for backwards compatibility.
-  /// Summary: /chromium/playwright
-  WebSocketChannel chromium_playwright({
-    bool? blockAds,
-    dynamic launch,
-    String? profile,
-    num? timeout,
-    String? token,
-    String? trackingId,
-    dynamic body,
-  }) {
-    final queryParams = <String, String>{};
-    if (defaultToken != null) {
-      queryParams['token'] = defaultToken!;
+  factory ListStringOrString.fromJson(dynamic json) {
+    if (json == null) {
+      throw Exception('Cannot parse null as ListStringOrString');
     }
-    if (blockAds != null) {
-      queryParams['blockAds'] = blockAds.toString();
+    if (json is List) {
+      return ListStringOrString.fromListString(List<String>.from(json));
     }
-    if (launch != null) {
-      queryParams['launch'] = launch.toString();
+    if (json is String) return ListStringOrString.fromString(json);
+    throw Exception('Invalid type for ListStringOrString: ${json.runtimeType}');
+  }
+}
+
+class ListStringOrBool {
+  final List<String>? asListString;
+  final bool? asBool;
+
+  ListStringOrBool.fromListString(this.asListString) : asBool = null;
+  ListStringOrBool.fromBool(this.asBool) : asListString = null;
+
+  dynamic toJson() {
+    if (asListString != null) return asListString;
+    if (asBool != null) return asBool;
+    return null;
+  }
+
+  @override
+  String toString() {
+    final val = toJson();
+    if (val is String) return val;
+    return jsonEncode(val);
+  }
+
+  factory ListStringOrBool.fromJson(dynamic json) {
+    if (json == null) throw Exception('Cannot parse null as ListStringOrBool');
+    if (json is List) {
+      return ListStringOrBool.fromListString(List<String>.from(json));
     }
-    if (profile != null) {
-      queryParams['profile'] = profile.toString();
+    if (json is bool) return ListStringOrBool.fromBool(json);
+    throw Exception('Invalid type for ListStringOrBool: ${json.runtimeType}');
+  }
+}
+
+class StringOrNum {
+  final String? asString;
+  final num? asNum;
+
+  StringOrNum.fromString(this.asString) : asNum = null;
+  StringOrNum.fromNum(this.asNum) : asString = null;
+
+  dynamic toJson() {
+    if (asString != null) return asString;
+    if (asNum != null) return asNum;
+    return null;
+  }
+
+  @override
+  String toString() {
+    final val = toJson();
+    if (val is String) return val;
+    return jsonEncode(val);
+  }
+
+  factory StringOrNum.fromJson(dynamic json) {
+    if (json == null) throw Exception('Cannot parse null as StringOrNum');
+    if (json is String) return StringOrNum.fromString(json);
+    if (json is num) return StringOrNum.fromNum(json);
+    throw Exception('Invalid type for StringOrNum: ${json.runtimeType}');
+  }
+}
+
+class BrowserServerOptionsOrCDPLaunchOptions {
+  final BrowserServerOptions? asBrowserServerOptions;
+  final CDPLaunchOptions? asCDPLaunchOptions;
+
+  BrowserServerOptionsOrCDPLaunchOptions.fromBrowserServerOptions(
+    this.asBrowserServerOptions,
+  ) : asCDPLaunchOptions = null;
+  BrowserServerOptionsOrCDPLaunchOptions.fromCDPLaunchOptions(
+    this.asCDPLaunchOptions,
+  ) : asBrowserServerOptions = null;
+
+  dynamic toJson() {
+    if (asBrowserServerOptions != null) return asBrowserServerOptions!.toJson();
+    if (asCDPLaunchOptions != null) return asCDPLaunchOptions!.toJson();
+    return null;
+  }
+
+  @override
+  String toString() {
+    final val = toJson();
+    if (val is String) return val;
+    return jsonEncode(val);
+  }
+
+  factory BrowserServerOptionsOrCDPLaunchOptions.fromJson(dynamic json) {
+    if (json == null) {
+      throw Exception(
+        'Cannot parse null as BrowserServerOptionsOrCDPLaunchOptions',
+      );
     }
-    if (timeout != null) {
-      queryParams['timeout'] = timeout.toString();
+    if (json is Map<String, dynamic>) {
+      try {
+        return BrowserServerOptionsOrCDPLaunchOptions.fromBrowserServerOptions(
+          BrowserServerOptions.fromJson(json),
+        );
+      } catch (_) {}
     }
-    if (token != null) {
-      queryParams['token'] = token.toString();
+    if (json is Map<String, dynamic>) {
+      try {
+        return BrowserServerOptionsOrCDPLaunchOptions.fromCDPLaunchOptions(
+          CDPLaunchOptions.fromJson(json),
+        );
+      } catch (_) {}
     }
-    if (trackingId != null) {
-      queryParams['trackingId'] = trackingId.toString();
+    throw Exception(
+      'Invalid type for BrowserServerOptionsOrCDPLaunchOptions: ${json.runtimeType}',
+    );
+  }
+}
+
+class CDPLaunchOptionsOrString {
+  final CDPLaunchOptions? asCDPLaunchOptions;
+  final String? asString;
+
+  CDPLaunchOptionsOrString.fromCDPLaunchOptions(this.asCDPLaunchOptions)
+    : asString = null;
+  CDPLaunchOptionsOrString.fromString(this.asString)
+    : asCDPLaunchOptions = null;
+
+  dynamic toJson() {
+    if (asCDPLaunchOptions != null) return asCDPLaunchOptions!.toJson();
+    if (asString != null) return asString;
+    return null;
+  }
+
+  @override
+  String toString() {
+    final val = toJson();
+    if (val is String) return val;
+    return jsonEncode(val);
+  }
+
+  factory CDPLaunchOptionsOrString.fromJson(dynamic json) {
+    if (json == null) {
+      throw Exception('Cannot parse null as CDPLaunchOptionsOrString');
     }
-    final pathUrl = '/chromium/playwright';
-    final uri = Uri.parse(
-      '$baseUrl$pathUrl',
-    ).replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-    final wsUri = uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws');
-    return WebSocketChannel.connect(wsUri);
+    if (json is Map<String, dynamic>) {
+      try {
+        return CDPLaunchOptionsOrString.fromCDPLaunchOptions(
+          CDPLaunchOptions.fromJson(json),
+        );
+      } catch (_) {}
+    }
+    if (json is String) return CDPLaunchOptionsOrString.fromString(json);
+    throw Exception(
+      'Invalid type for CDPLaunchOptionsOrString: ${json.runtimeType}',
+    );
+  }
+}
+
+class BrowserServerOptionsOrString {
+  final BrowserServerOptions? asBrowserServerOptions;
+  final String? asString;
+
+  BrowserServerOptionsOrString.fromBrowserServerOptions(
+    this.asBrowserServerOptions,
+  ) : asString = null;
+  BrowserServerOptionsOrString.fromString(this.asString)
+    : asBrowserServerOptions = null;
+
+  dynamic toJson() {
+    if (asBrowserServerOptions != null) return asBrowserServerOptions!.toJson();
+    if (asString != null) return asString;
+    return null;
+  }
+
+  @override
+  String toString() {
+    final val = toJson();
+    if (val is String) return val;
+    return jsonEncode(val);
+  }
+
+  factory BrowserServerOptionsOrString.fromJson(dynamic json) {
+    if (json == null) {
+      throw Exception('Cannot parse null as BrowserServerOptionsOrString');
+    }
+    if (json is Map<String, dynamic>) {
+      try {
+        return BrowserServerOptionsOrString.fromBrowserServerOptions(
+          BrowserServerOptions.fromJson(json),
+        );
+      } catch (_) {}
+    }
+    if (json is String) return BrowserServerOptionsOrString.fromString(json);
+    throw Exception(
+      'Invalid type for BrowserServerOptionsOrString: ${json.runtimeType}',
+    );
+  }
+}
+
+class BrowserServerOptionsOrCDPLaunchOptionsOrString {
+  final BrowserServerOptions? asBrowserServerOptions;
+  final CDPLaunchOptions? asCDPLaunchOptions;
+  final String? asString;
+
+  BrowserServerOptionsOrCDPLaunchOptionsOrString.fromBrowserServerOptions(
+    this.asBrowserServerOptions,
+  ) : asCDPLaunchOptions = null,
+      asString = null;
+  BrowserServerOptionsOrCDPLaunchOptionsOrString.fromCDPLaunchOptions(
+    this.asCDPLaunchOptions,
+  ) : asBrowserServerOptions = null,
+      asString = null;
+  BrowserServerOptionsOrCDPLaunchOptionsOrString.fromString(this.asString)
+    : asBrowserServerOptions = null,
+      asCDPLaunchOptions = null;
+
+  dynamic toJson() {
+    if (asBrowserServerOptions != null) return asBrowserServerOptions!.toJson();
+    if (asCDPLaunchOptions != null) return asCDPLaunchOptions!.toJson();
+    if (asString != null) return asString;
+    return null;
+  }
+
+  @override
+  String toString() {
+    final val = toJson();
+    if (val is String) return val;
+    return jsonEncode(val);
+  }
+
+  factory BrowserServerOptionsOrCDPLaunchOptionsOrString.fromJson(
+    dynamic json,
+  ) {
+    if (json == null) {
+      throw Exception(
+        'Cannot parse null as BrowserServerOptionsOrCDPLaunchOptionsOrString',
+      );
+    }
+    if (json is Map<String, dynamic>) {
+      try {
+        return BrowserServerOptionsOrCDPLaunchOptionsOrString.fromBrowserServerOptions(
+          BrowserServerOptions.fromJson(json),
+        );
+      } catch (_) {}
+    }
+    if (json is Map<String, dynamic>) {
+      try {
+        return BrowserServerOptionsOrCDPLaunchOptionsOrString.fromCDPLaunchOptions(
+          CDPLaunchOptions.fromJson(json),
+        );
+      } catch (_) {}
+    }
+    if (json is String) {
+      return BrowserServerOptionsOrCDPLaunchOptionsOrString.fromString(json);
+    }
+    throw Exception(
+      'Invalid type for BrowserServerOptionsOrCDPLaunchOptionsOrString: ${json.runtimeType}',
+    );
   }
 }

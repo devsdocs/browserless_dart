@@ -22,7 +22,7 @@ void main() async {
 
   // Example HTTP request: fetch active sessions
   try {
-    final sessions = await httpApi.json_list();
+    final sessions = await httpApi.json.list();
     print('Active sessions count: ${sessions.length}');
   } catch (e) {
     print('Failed to get active sessions: $e');

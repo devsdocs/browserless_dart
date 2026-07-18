@@ -53,21 +53,14 @@ void main() async {
   buffer.writeln();
 
   final definitions = spec['definitions'] as Map<String, dynamic>? ?? {};
+  _definitions = definitions;
   for (final entry in definitions.entries) {
     _generateModel(buffer, entry.key, entry.value as Map<String, dynamic>);
   }
 
-  // Generate Http API
-  buffer.writeln('/// REST API Client for $title v$version');
-  buffer.writeln('class BrowserlessHttpApi {');
-  buffer.writeln('  final String baseUrl;');
-  buffer.writeln('  final String? defaultToken;');
-  buffer.writeln('  final http.Client _client = http.Client();');
-  buffer.writeln();
-  buffer.writeln(
-    '  BrowserlessHttpApi({required this.baseUrl, this.defaultToken});',
-  );
-  buffer.writeln();
+  // Group endpoints
+  final httpGroups = <String, List<Map<String, dynamic>>>{};
+  final wsGroups = <String, List<Map<String, dynamic>>>{};
 
   final paths = spec['paths'] as Map<String, dynamic>? ?? {};
 
@@ -82,9 +75,134 @@ void main() async {
           details['responses']?['101'] != null ||
           (details['tags'] as List?)?.contains('Browser WebSocket APIs') ==
               true;
-      if (!isWs) {
-        _generateMethod(buffer, path, method, details, isWs: false);
+
+      final parts = path
+          .split('/')
+          .where((p) => p.isNotEmpty && !p.contains('{'))
+          .toList();
+      String group = 'root';
+      String apiMethodName = '';
+
+      if (path.contains('+(')) {
+        group = 'root';
+        apiMethodName = 'kill';
+      } else if (parts.length > 1) {
+        group = parts.first.toLowerCase();
+        apiMethodName = parts.skip(1).join('_');
+      } else if (parts.length == 1) {
+        if (path == '/metrics' || path == '/chromium') {
+          group = parts.first.toLowerCase();
+          apiMethodName = 'call';
+        } else {
+          apiMethodName = parts.first;
+        }
+      } else {
+        apiMethodName = 'root';
       }
+
+      if (apiMethodName == 'new') apiMethodName = 'create';
+      if (group == apiMethodName) apiMethodName = 'call';
+
+      apiMethodName = apiMethodName
+          .replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')
+          .replaceAll(RegExp(r'_+'), '_');
+      if (apiMethodName.endsWith('_')) {
+        apiMethodName = apiMethodName.substring(0, apiMethodName.length - 1);
+      }
+      if (apiMethodName.startsWith('_')) {
+        apiMethodName = apiMethodName.substring(1);
+      }
+
+      final entry = {
+        'path': path,
+        'method': method,
+        'details': details,
+        'apiMethodName': apiMethodName,
+      };
+
+      if (isWs) {
+        wsGroups.putIfAbsent(group, () => []).add(entry);
+      } else {
+        httpGroups.putIfAbsent(group, () => []).add(entry);
+      }
+    }
+  }
+
+  void writeGroupClass(
+    String groupName,
+    List<Map<String, dynamic>> endpoints,
+    bool isWs,
+  ) {
+    if (groupName == 'root') return;
+    final className =
+        'Browserless${groupName[0].toUpperCase()}${groupName.substring(1)}${isWs ? 'WebSocket' : 'Http'}Api';
+    buffer.writeln('class $className {');
+    buffer.writeln('  final String baseUrl;');
+    buffer.writeln('  final String? defaultToken;');
+    if (!isWs) {
+      buffer.writeln('  final http.Client _client;');
+      buffer.writeln(
+        '  $className({required this.baseUrl, this.defaultToken, required http.Client client}) : _client = client;',
+      );
+    } else {
+      buffer.writeln(
+        '  $className({required this.baseUrl, this.defaultToken});',
+      );
+    }
+    buffer.writeln();
+    for (final ep in endpoints) {
+      _generateMethod(
+        buffer,
+        ep['path'],
+        ep['method'],
+        ep['details'],
+        isWs: isWs,
+        methodName: ep['apiMethodName'],
+      );
+    }
+    buffer.writeln('}');
+    buffer.writeln();
+  }
+
+  // Generate Group Classes
+  for (final entry in httpGroups.entries) {
+    writeGroupClass(entry.key, entry.value, false);
+  }
+  for (final entry in wsGroups.entries) {
+    writeGroupClass(entry.key, entry.value, true);
+  }
+
+  // Generate Http API
+  buffer.writeln('/// REST API Client for $title v$version');
+  buffer.writeln('class BrowserlessHttpApi {');
+  buffer.writeln('  final String baseUrl;');
+  buffer.writeln('  final String? defaultToken;');
+  buffer.writeln('  final http.Client _client = http.Client();');
+  buffer.writeln();
+
+  for (final group in httpGroups.keys.where((k) => k != 'root')) {
+    final className =
+        'Browserless${group[0].toUpperCase()}${group.substring(1)}HttpApi';
+    buffer.writeln(
+      '  late final $className $group = $className(baseUrl: baseUrl, defaultToken: defaultToken, client: _client);',
+    );
+  }
+  buffer.writeln();
+  buffer.writeln(
+    '  BrowserlessHttpApi({required this.baseUrl, this.defaultToken});',
+  );
+  buffer.writeln();
+
+  if (httpGroups.containsKey('root')) {
+    for (final ep in httpGroups['root']!) {
+      _generateMethod(
+        buffer,
+        ep['path'],
+        ep['method'],
+        ep['details'],
+        isWs: false,
+        methodName: ep['apiMethodName'],
+      );
     }
   }
   buffer.writeln('}');
@@ -96,28 +214,37 @@ void main() async {
   buffer.writeln('  final String baseUrl;');
   buffer.writeln('  final String? defaultToken;');
   buffer.writeln();
+
+  for (final group in wsGroups.keys.where((k) => k != 'root')) {
+    final className =
+        'Browserless${group[0].toUpperCase()}${group.substring(1)}WebSocketApi';
+    buffer.writeln(
+      '  late final $className $group = $className(baseUrl: baseUrl, defaultToken: defaultToken);',
+    );
+  }
+  buffer.writeln();
   buffer.writeln(
     '  BrowserlessWebSocketApi({required this.baseUrl, this.defaultToken});',
   );
   buffer.writeln();
 
-  for (final pathEntry in paths.entries) {
-    final path = pathEntry.key;
-    final methods = pathEntry.value as Map<String, dynamic>;
-    for (final methodEntry in methods.entries) {
-      final method = methodEntry.key;
-      final details = methodEntry.value as Map<String, dynamic>;
-
-      final isWs =
-          details['responses']?['101'] != null ||
-          (details['tags'] as List?)?.contains('Browser WebSocket APIs') ==
-              true;
-      if (isWs) {
-        _generateMethod(buffer, path, method, details, isWs: true);
-      }
+  if (wsGroups.containsKey('root')) {
+    for (final ep in wsGroups['root']!) {
+      _generateMethod(
+        buffer,
+        ep['path'],
+        ep['method'],
+        ep['details'],
+        isWs: true,
+        methodName: ep['apiMethodName'],
+      );
     }
   }
   buffer.writeln('}');
+
+  for (final entry in unionClasses.entries) {
+    _generateUnionClass(buffer, entry.key, entry.value);
+  }
 
   final outDir = Directory('lib');
   if (!outDir.existsSync()) {
@@ -134,15 +261,53 @@ String _normalizeName(String name) {
   return name[0].toUpperCase() + name.substring(1);
 }
 
+Map<String, dynamic> _definitions = {};
+final Map<String, List<String>> unionClasses = {};
+
+String _registerUnion(List types) {
+  final nonNullTypes = <String>[];
+
+  for (final t in types) {
+    if (t == 'null' || (t is Map && t['type'] == 'null')) {
+      continue;
+    }
+    if (t is String) {
+      nonNullTypes.add(_resolveType({'type': t}));
+    } else if (t is Map<String, dynamic>) {
+      nonNullTypes.add(_resolveType(t));
+    }
+  }
+
+  final uniqueTypes = nonNullTypes.toSet().toList()..sort();
+  if (uniqueTypes.isEmpty) return 'dynamic';
+  if (uniqueTypes.length == 1) return uniqueTypes.first;
+
+  final unionName = uniqueTypes.map((e) => _normalizeName(e)).join('Or');
+
+  if (!unionClasses.containsKey(unionName)) {
+    unionClasses[unionName] = uniqueTypes;
+  }
+
+  return unionName;
+}
+
 String _resolveType(Map<String, dynamic> schema) {
   if (schema.containsKey('\$ref')) {
     final ref = schema['\$ref'] as String;
-    return _normalizeName(ref.split('/').last);
+    final name = ref.split('/').last;
+    final def = _definitions[name];
+    if (def != null && def['type'] != 'object') {
+      return _resolveType(def as Map<String, dynamic>);
+    }
+    return _normalizeName(name);
   }
   if (schema.containsKey('anyOf')) {
-    return 'dynamic';
+    return _registerUnion(schema['anyOf'] as List);
   }
-  final type = schema['type'];
+  var type = schema['type'];
+  if (type is List) {
+    return _registerUnion(type);
+  }
   switch (type) {
     case 'string':
       return 'String';
@@ -366,25 +531,8 @@ void _generateMethod(
   String method,
   Map<String, dynamic> details, {
   required bool isWs,
+  required String methodName,
 }) {
-  var rawMethodName =
-      details['operationId'] ??
-      path
-          .replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')
-          .replaceAll(RegExp(r'_+'), '_');
-
-  if (rawMethodName.startsWith('_')) {
-    rawMethodName = rawMethodName.substring(1);
-  }
-  if (rawMethodName.endsWith('_')) {
-    rawMethodName = rawMethodName.substring(0, rawMethodName.length - 1);
-  }
-  if (rawMethodName.contains('__')) {
-    rawMethodName = rawMethodName.replaceAll('__', '_');
-  }
-
-  var methodName = rawMethodName.isEmpty ? 'root' : rawMethodName;
-
   final parameters = details['parameters'] as List<dynamic>? ?? [];
   final requestBody = details['requestBody'];
 
@@ -566,5 +714,103 @@ void _generateMethod(
   }
 
   buffer.writeln('  }');
+  buffer.writeln();
+}
+
+void _generateUnionClass(StringBuffer buffer, String name, List<String> types) {
+  buffer.writeln('class $name {');
+  for (final t in types) {
+    final cleanT = _normalizeName(t);
+    buffer.writeln('  final $t? as$cleanT;');
+  }
+  buffer.writeln();
+
+  for (final t in types) {
+    final cleanT = _normalizeName(t);
+    buffer.writeln('  $name.from$cleanT(this.as$cleanT)');
+    buffer.write('      : ');
+    final others = types
+        .where((e) => e != t)
+        .map((e) => 'as${_normalizeName(e)} = null')
+        .join(', ');
+    if (others.isNotEmpty) {
+      buffer.writeln('$others;');
+    } else {
+      buffer.writeln(';');
+    }
+  }
+
+  buffer.writeln();
+  buffer.writeln('  dynamic toJson() {');
+  for (final t in types) {
+    final cleanT = _normalizeName(t);
+    final isPrimitive =
+        [
+          'String',
+          'int',
+          'num',
+          'bool',
+          'dynamic',
+          'Map<String, dynamic>',
+        ].contains(t) ||
+        t.startsWith('List<');
+    if (isPrimitive) {
+      buffer.writeln('    if (as$cleanT != null) return as$cleanT;');
+    } else {
+      buffer.writeln('    if (as$cleanT != null) return as$cleanT!.toJson();');
+    }
+  }
+  buffer.writeln('    return null;');
+  buffer.writeln('  }');
+
+  buffer.writeln();
+  buffer.writeln('  @override');
+  buffer.writeln('  String toString() {');
+  buffer.writeln('    final val = toJson();');
+  buffer.writeln('    if (val is String) return val;');
+  buffer.writeln('    return jsonEncode(val);');
+  buffer.writeln('  }');
+
+  buffer.writeln();
+  buffer.writeln('  factory $name.fromJson(dynamic json) {');
+  buffer.writeln(
+    '    if (json == null) throw Exception(\'Cannot parse null as $name\');',
+  );
+
+  for (final t in types) {
+    final cleanT = _normalizeName(t);
+    if (t == 'String' || t == 'int' || t == 'num' || t == 'bool') {
+      buffer.writeln('    if (json is $t) return $name.from$cleanT(json);');
+    } else if (t.startsWith('List<')) {
+      final inner = t.substring(5, t.length - 1);
+      buffer.writeln('    if (json is List) {');
+      if (['String', 'int', 'num', 'bool', 'dynamic'].contains(inner)) {
+        buffer.writeln(
+          '      return $name.from$cleanT(List<$inner>.from(json));',
+        );
+      } else {
+        buffer.writeln(
+          '      return $name.from$cleanT((json as List).map((i) => $inner.fromJson(i)).toList());',
+        );
+      }
+      buffer.writeln('    }');
+    } else if (t == 'Map<String, dynamic>') {
+      buffer.writeln(
+        '    if (json is Map<String, dynamic>) return $name.from$cleanT(json);',
+      );
+    } else {
+      buffer.writeln('    if (json is Map<String, dynamic>) {');
+      buffer.writeln('      try {');
+      buffer.writeln('        return $name.from$cleanT($t.fromJson(json));');
+      buffer.writeln('      } catch (_) {}');
+      buffer.writeln('    }');
+    }
+  }
+  buffer.writeln(
+    '    throw Exception(\'Invalid type for $name: \${json.runtimeType}\');',
+  );
+  buffer.writeln('  }');
+
+  buffer.writeln('}');
   buffer.writeln();
 }

@@ -1,15 +1,17 @@
 # browserless
 
+[![pub package](https://img.shields.io/pub/v/browserless.svg)](https://pub.dev/packages/browserless)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 A fully-typed Dart SDK for interacting with [Browserless](https://www.browserless.io/).
 
 This SDK is generated automatically directly from the Browserless OpenAPI (`swagger.json`) specifications, ensuring that all API endpoints, parameters, and Data Transfer Objects (DTOs) are typed and up to date.
 
 ## Features
 
-- **Distinct API Clients**: Separates stateful connections from stateless requests:
-  - `BrowserlessHttpApi`: For REST/HTTP endpoints (e.g., `/content`, `/pdf`, `/screenshot`).
-  - `BrowserlessWebSocketApi`: For WebSocket connections (e.g., `/chromium`).
-- **Fully Typed DTOs**: Includes classes like `CDPLaunchOptions`, `Viewport`, `ScreenshotOptions`, etc.
+- **Compositional API Clients**: Organizes endpoints intuitively by sub-groups (e.g., `api.chromium.pdf()`, `api.json.list()`). Separates stateful connections from stateless requests:
+  - `BrowserlessHttpApi`: For REST/HTTP endpoints.
+  - `BrowserlessWebSocketApi`: For WebSocket connections.
+- **Fully Typed DTOs & Responses**: Methods natively return strong Dart types (like `Uint8List` for PDFs, or generated model lists), avoiding raw `http.Response` handling. Includes full support for union classes like `CDPLaunchOptionsOrString`.
 - **Dynamic Generator**: The included generator script authenticates and pulls the live `swagger.json` directly from your Browserless endpoint to generate the SDK.
 
 ## Getting Started
@@ -43,14 +45,14 @@ void main() async {
   );
 
   // Example: Getting active sessions
-  final sessionsResponse = await api.json_list();
-  print(sessionsResponse.body);
+  final sessions = await api.json.list();
+  print(sessions); // Returns a strongly-typed List
 
   // Example: Generating a PDF from HTML
-  final pdfResponse = await api.chromium_pdf(
+  final pdfBytes = await api.chromium.pdf(
     body: {'html': '<h1>Hello Browserless!</h1>'}
   );
-  // pdfResponse.bodyBytes contains the PDF data
+  // pdfBytes contains the Uint8List PDF data directly
 }
 ```
 
@@ -65,7 +67,7 @@ void main() async {
     defaultToken: 'your-browserless-token'
   );
 
-  // Connect to the generic Chromium WebSocket endpoint
+  // Connect to the generic Chromium WebSocket endpoint via .call()
   final channel = wsApi.chromium();
   
   // Send CDP commands or use with Puppeteer/Playwright Dart ports
