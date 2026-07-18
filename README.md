@@ -4,6 +4,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 A fully-typed Dart SDK for interacting with [Browserless](https://www.browserless.io/).
 
+To read more about the Browserless Chromium container, visit the [browserless/chromium GitHub Packages page](https://github.com/browserless/browserless/pkgs/container/chromium).
+
 This SDK is generated automatically directly from the Browserless OpenAPI (`swagger.json`) specifications, ensuring that all API endpoints, parameters, and Data Transfer Objects (DTOs) are typed and up to date.
 
 ## Features
